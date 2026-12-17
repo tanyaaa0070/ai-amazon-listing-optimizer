@@ -77,7 +77,7 @@ salesduo-listing-optimizer/
 ## 4. Local Setup & Environment Configuration
 
 ### Prerequisites
-- Node.js `>= 18.0.0` (tested on Node 24)
+- Node.js `>= 20.18.1` (tested on Node 24)
 - MySQL `8.0+` (local instance or cloud MySQL such as Aiven, Railway, PlanetScale, or AWS RDS)
 - Google Gemini API key from [Google AI Studio](https://aistudio.google.com/)
 
