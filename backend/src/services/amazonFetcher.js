@@ -152,6 +152,8 @@ function isCaptchaHtml(html) {
     lower.includes('id="captchacharacters"') ||
     lower.includes('type the characters you see in this image') ||
     lower.includes('enter the characters you see below') ||
+    lower.includes('click the button below to continue shopping') ||
+    lower.includes('sorry, we just need to make sure you\'re not a robot') ||
     lower.includes('<title>robot check</title>') ||
     (lower.includes('robot check') && lower.includes('captcha'))
   );
@@ -397,8 +399,14 @@ async function fetchAmazonListing(rawAsin, domain = 'com') {
   const parsed = parseListingHtml(html);
 
   if (!parsed.title) {
+    const $ = cheerio.load(html);
+    const pageTitle = cleanText($('title').first().text()) || 'unknown';
+    const bodySnippet = cleanText($('body').text()).slice(0, 180);
+    console.warn(
+      `[amazonFetcher] Missing product title for ${asin} (amazon.${marketplace.domain}): status=${response.status}, htmlTitle="${pageTitle}", snippet="${bodySnippet}"`
+    );
     throw new AmazonFetchError(
-      `Could not locate product title in the Amazon page for ASIN "${asin}" on amazon.${marketplace.domain}. The ASIN may be unavailable or use an unsupported layout.`,
+      `Could not locate product title in the Amazon page for ASIN "${asin}" on amazon.${marketplace.domain} (page title: "${pageTitle}"). Amazon may be serving an interstitial or unsupported layout from this server IP.`,
       502,
       'AMAZON_PARSE_ERROR'
     );
